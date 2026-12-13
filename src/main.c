@@ -35,6 +35,8 @@ static void usage(void) {
     "    --imu-dev PATH            - --imu on another spidev node\n"
     "    --fc-imu-hz N             - The flight controller's IMU, N times a second (1-100;\n"
     "                                Default: 50)\n"
+    "    --fc-acc-hz N             - With the camera's IMU, the flight controller's as well, N\n"
+    "                                times a second (0-100; Default: 50)\n"
     "    --bb-verbose              - Per-stage timing and radio events in the log\n"
     "    --help                    - This text\n"
     "\n"
@@ -54,7 +56,7 @@ int main(int argc, char *argv[]) {
     const char *v = i + 1 < argc ? argv[i + 1] : NULL;
     int takes_value = !strcmp(a, "--tx-mode") ||
                       !strcmp(a, "--bb-window") || !strcmp(a, "--max-exposure-us") ||
-                      !strcmp(a, "--imu-dev") || !strcmp(a, "--fc-imu-hz");
+                      !strcmp(a, "--imu-dev") || !strcmp(a, "--fc-imu-hz") || !strcmp(a, "--fc-acc-hz");
 
     if (takes_value && !v) {
       fprintf(stderr, "kestrel-air: %s needs a value\n", a);
@@ -77,6 +79,9 @@ int main(int argc, char *argv[]) {
     } else if (!strcmp(a, "--fc-imu-hz")) {
       int hz = atoi(v);
       fc_imu_hz = hz < 1 ? 1 : hz > 100 ? 100 : hz;
+    } else if (!strcmp(a, "--fc-acc-hz")) {
+      int hz = atoi(v);
+      fc_acc_hz = hz < 0 ? 0 : hz > 100 ? 100 : hz;
     } else if (!strcmp(a, "--bb-verbose")) {
       video_verbose = 1;
     } else if (!strcmp(a, "--help") || !strcmp(a, "-h")) {
